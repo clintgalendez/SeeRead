@@ -159,7 +159,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist-release
-          find src-tauri/target -path '*/release/bundle/*' -type f \
+          # Only SeeRead's own installers: the bundler also caches its linuxdeploy tools as
+          # *.AppImage files under the bundle directory.
+          find src-tauri/target -path '*/release/bundle/*' -type f -name 'SeeRead_*' \
             \( -name '*.msi' -o -name '*-setup.exe' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' \) \
             -exec cp {} dist-release/ \;
           if [ "$RUNNER_OS" = "Linux" ]; then cp public/third-party-licenses.txt dist-release/THIRD_PARTY_LICENSES.txt; fi

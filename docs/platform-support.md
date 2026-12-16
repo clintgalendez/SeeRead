@@ -31,13 +31,24 @@ state read through Win32 APIs.
 
 ## macOS
 
-| Capability                   | Status | Notes                                                                                                                        |
-| ---------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Builds and Rust tests        | 🟡     | CI `Rust (macos-latest)` job (Apple silicon runner)                                                                          |
-| Transparent overlay          | 🟡     | Requires `macOSPrivateApi` (enabled). Not yet verified by hand.                                                              |
-| Microphone permission prompt | 🟡     | `NSMicrophoneUsageDescription` in `Info.plist`; `com.apple.security.device.audio-input` entitlement for the hardened runtime |
-| Screen-capture exclusion     | 🟠     | `NSWindow.sharingType = .none` with read-back. Expected to be ignored by ScreenCaptureKit-based tools on macOS 15+.          |
-| Everything else              | 🟡     | Same code paths as Windows; awaiting hands-on validation                                                                     |
+Verified 2026-12-16 on macOS 26.6 (Apple silicon MacBook Air, one built-in display), using the
+v0.2.0 universal DMG and a debug build (`npm run tauri dev`). The UI was driven through the macOS
+Accessibility API (System Events), and window state was read back from AppKit.
+
+| Capability                                        | Status | How it was checked                                                                                                                                                                                          |
+| ------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Builds and Rust tests                             | ✅     | CI `Rust (macos-latest)` job (Apple silicon runner); local `cargo build` with the pinned toolchain                                                                                                          |
+| First launch of a downloaded (quarantined) app    | ✅     | Gatekeeper shows "SeeRead Not Opened" (_Move to Trash_ / _Done_); System Settings → Privacy & Security then offers **Open Anyway**. The release is not notarized, so this step is expected (see README).    |
+| First-run guide, script editor, preview           | ✅     | Stepped through the three-step guide; the sample script rendered with stage-direction styling                                                                                                               |
+| Transparent, undecorated, always-on-top overlay   | ✅     | After _Show teleprompter_: screenshot shows the tinted panel with the desktop behind it and no title bar; stayed above Finder after Finder was brought to the front                                         |
+| Overlay over full-screen apps and other Spaces    | ✅     | With TextEdit in full screen the overlay stayed visible (`isOnActiveSpace` true) and the Dock icon remained. Before the fix it stayed on the desktop Space (#26).                                           |
+| Click-through                                     | ✅     | With click-through on, an Accessibility hit-test on the overlay returned the window underneath; with it off, it returned the overlay toolbar                                                                |
+| Global shortcuts                                  | ✅     | Synthesized ⌘⇧⌥O and ⌘⇧⌥L while Finder had focus toggled the overlay and click-through                                                                                                                      |
+| Microphone permission prompt                      | ✅     | _Test microphone_ raised the system prompt with the `NSMicrophoneUsageDescription` text; after allowing it the red "Mic on" indicator appeared                                                              |
+| Live microphone and on-device recognition         | ✅     | In _Test microphone_, speech played through the speakers moved the input meter (2 → ~28) and was transcribed ("welcome to the show to day we are talking about…"). Voice-mode scrolling not driven by hand. |
+| Screen-capture exclusion                          | 🟠     | Status panel read back `NSWindow.sharingType = .none`. Expected to be ignored by ScreenCaptureKit-based tools on macOS 15+; not tried with OBS, Teams or Zoom.                                              |
+| Open / Save dialogs, tray menu, multiple monitors | 🟡     | Not exercised by hand                                                                                                                                                                                       |
+| Intel Macs, macOS 11–15                           | 🟡     | Only Apple silicon on macOS 26 was available. The universal DMG contains an x86_64 slice.                                                                                                                   |
 
 ## Linux
 

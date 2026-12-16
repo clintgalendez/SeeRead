@@ -28,6 +28,8 @@ allow = [
   "Unlicense",
   "Unicode-3.0",
   "CDLA-Permissive-2.0",
+  # BSD-style; libbz2-rs-sys, used only by the speech engine's build script, not shipped.
+  "bzip2-1.0.6",
   # File-level copyleft only; used unmodified by transitive dependencies.
   "MPL-2.0",
 ]

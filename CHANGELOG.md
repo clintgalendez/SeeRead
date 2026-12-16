@@ -6,6 +6,8 @@ All notable changes to SeeRead are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-16
+
 ### Added
 
 - Text in the teleprompter can be highlighted and copied with Ctrl/⌘+C or the right-click menu.
@@ -17,6 +19,12 @@ All notable changes to SeeRead are documented here. The format follows
 - Hovering a highlighted button (Start, the active reading mode, or a selected toggle) no longer
   swaps its accent colour for the plain hover background, which made its label hard to read or
   invisible in the dark and high-contrast themes.
+
+### Security
+
+- Updated the speech engine (sherpa-onnx 2.0.4) and other Rust dependencies to clear 17 RustSec
+  advisories and three yanked crates, including issues in the build-time `zip` extractor and in
+  TLS certificate checks.
 
 ## [0.2.0] - 2026-10-14
 
@@ -61,6 +69,7 @@ All notable changes to SeeRead are documented here. The format follows
   checks on Windows/macOS/Linux, dependency and license audits, secret scanning and workflow linting;
   tagged release workflow producing draft releases with checksums and provenance.
 
-[Unreleased]: https://github.com/clintgalendez/SeeRead/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/clintgalendez/SeeRead/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/clintgalendez/SeeRead/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/clintgalendez/SeeRead/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/clintgalendez/SeeRead/releases/tag/v0.1.0

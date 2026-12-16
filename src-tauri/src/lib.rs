@@ -72,6 +72,55 @@ fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Lets the teleprompter follow the user to every Space, including another app's full-screen
+/// Space (a slideshow, a video call). `alwaysOnTop` alone only raises it within its own Space.
+#[cfg(target_os = "macos")]
+fn float_over_full_screen_apps(
+    app: &mut tauri::App,
+    overlay: &tauri::WebviewWindow,
+) -> tauri::Result<()> {
+    use objc2::msg_send;
+    use objc2::runtime::AnyObject;
+
+    // NSWindowCollectionBehavior flags.
+    const CAN_JOIN_ALL_SPACES: usize = 1 << 0;
+    const FULL_SCREEN_AUXILIARY: usize = 1 << 8;
+    const CAN_JOIN_ALL_APPLICATIONS: usize = 1 << 18; // macOS 13+
+    const APPKIT_13_0: f64 = 2299.0; // NSAppKitVersionNumber13_0
+
+    unsafe extern "C" {
+        static NSAppKitVersionNumber: f64;
+    }
+
+    let ns_window = overlay.ns_window()? as *const AnyObject;
+    let mut flags = CAN_JOIN_ALL_SPACES | FULL_SCREEN_AUXILIARY;
+    // Older AppKit doesn't know this flag, so it is only set where it exists.
+    // SAFETY: AppKit initialises this constant before any app code runs; it is never written.
+    if unsafe { NSAppKitVersionNumber } >= APPKIT_13_0 {
+        flags |= CAN_JOIN_ALL_APPLICATIONS;
+    }
+    // macOS only lets a window join other apps' full-screen Spaces if its collection behaviour
+    // is set while the app is an accessory (no Dock icon). Verified on macOS 26: without the
+    // round trip, or without CAN_JOIN_ALL_APPLICATIONS, the overlay stays behind. Switching
+    // back to Regular keeps the Dock icon and menu bar, but leaves SeeRead behind the app
+    // that was frontmost, so it is activated again as a normal launch would.
+    app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+    // SAFETY: `setup` runs on the main thread, and `ns_window` is the NSWindow backing the
+    // live overlay window; `collectionBehavior` is a plain NSUInteger property.
+    unsafe {
+        let obj = &*ns_window;
+        let current: usize = msg_send![obj, collectionBehavior];
+        let _: () = msg_send![obj, setCollectionBehavior: current | flags];
+    }
+    app.set_activation_policy(tauri::ActivationPolicy::Regular);
+    // SAFETY: main thread; `activateIgnoringOtherApps:` exists on every supported macOS.
+    unsafe {
+        let ns_app: *mut AnyObject = msg_send![objc2::class!(NSApplication), sharedApplication];
+        let _: () = msg_send![&*ns_app, activateIgnoringOtherApps: true];
+    }
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Release builds abort on panic; record why first.
@@ -105,6 +154,10 @@ pub fn run() {
         .manage(speech::SpeechState::default())
         .setup(|app| {
             setup_tray(app)?;
+            #[cfg(target_os = "macos")]
+            if let Some(overlay) = app.get_webview_window("overlay") {
+                float_over_full_screen_apps(app, &overlay)?;
+            }
             Ok(())
         })
         .on_window_event(|window, event| {

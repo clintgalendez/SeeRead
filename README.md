@@ -55,6 +55,12 @@ attestations. Verify a download with `gh attestation verify <file> --repo clintg
 Builds are **unsigned** until code-signing certificates are configured, so Windows SmartScreen
 and macOS Gatekeeper will warn on first launch. See [docs/releasing](docs/releasing/RELEASING.md).
 
+**First launch on macOS:** drag SeeRead to Applications and open it. macOS says it could not
+verify SeeRead and offers only _Move to Trash_ or _Done_. Choose **Done**, then go to
+**System Settings → Privacy & Security**, scroll to _Security_, click **Open Anyway** next to
+"SeeRead" was blocked…, and confirm. You need to do this once for each version you download.
+On macOS 14 and earlier you can instead Control-click SeeRead in Applications and choose **Open**.
+
 ## Quick start
 
 1. Open SeeRead. A short guide explains the microphone, the overlay and capture limitations.

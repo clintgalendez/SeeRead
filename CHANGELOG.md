@@ -12,6 +12,8 @@ All notable changes to SeeRead are documented here. The format follows
 
 ### Fixed
 
+- On macOS the teleprompter now stays visible over full-screen apps (slideshows, video calls) and
+  follows you to every Space, instead of staying behind on the desktop (#26).
 - Hovering a highlighted button (Start, the active reading mode, or a selected toggle) no longer
   swaps its accent colour for the plain hover background, which made its label hard to read or
   invisible in the dark and high-contrast themes.
